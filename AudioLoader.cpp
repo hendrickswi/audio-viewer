@@ -4,7 +4,6 @@
 
 #include "AudioLoader.h"
 
-#include <algorithm>
 #include <iostream>
 #include <filesystem>
 
@@ -22,15 +21,16 @@ void AudioLoader::populateAudioDataStruct(RawAudioData* out_data, const float* r
 
     out_data->data.resize(num_channels);
     for (int i = 0; i < num_channels; i++) {
-        out_data->data[i].clear();
+        out_data->data[i].clear(); // O(1) operation because floats are trivially destructible
         out_data->data[i].reserve(num_frames);
     }
 
     int prev_channel = -1;
-    for (unsigned int i = 0; i < num_frames * num_channels; i++) {
+    const uint64_t num_samples = num_frames * num_channels;
+    for (uint64_t i = 0; i < num_samples; i++) {
         const int current_channel = prev_channel + 1;
         out_data->data[current_channel].push_back(raw_data[i]);
-        prev_channel = (current_channel + 1 >= num_channels) ? 0 : current_channel;
+        prev_channel = (current_channel + 1 >= num_channels) ? -1 : current_channel;
     }
     out_data->sample_rate = sample_rate;
 }
@@ -55,7 +55,7 @@ RawAudioData AudioLoader::load_wav(const std::string& file_path) {
     return ret;
 }
 
-RawAudioData AudioLoader::load_FLAC(const std::string& file_path) {
+RawAudioData AudioLoader::load_flac(const std::string& file_path) {
     RawAudioData ret;
 
     unsigned int channels = 0;
@@ -115,7 +115,7 @@ RawAudioData AudioLoader::load(const std::string& file_path) {
         return load_wav(file_path);
     }
     if (ext == ".flac") {
-        return load_FLAC(file_path);
+        return load_flac(file_path);
     }
     if (ext == ".mp3") {
         return load_mp3(file_path);

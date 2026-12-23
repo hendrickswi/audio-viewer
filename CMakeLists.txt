@@ -11,4 +11,6 @@ add_executable(audio_viewer
         RawAudioData.h
         external/dr_wav.h
         external/dr_mp3.h
-        external/dr_flac.h)
+        external/dr_flac.h
+        WaveformMipmap.cpp
+        WaveformMipmap.h)

@@ -14,7 +14,7 @@ private:
     static void populateAudioDataStruct(RawAudioData* out_data, const float* raw_data, unsigned int num_channels,
         uint64_t num_frames, unsigned int sample_rate);
     static RawAudioData load_wav(const std::string& file_path);
-    static RawAudioData load_FLAC(const std::string& file_path);
+    static RawAudioData load_flac(const std::string& file_path);
     static RawAudioData load_mp3(const std::string& file_path);
 
 public:
