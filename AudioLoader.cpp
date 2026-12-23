@@ -3,7 +3,10 @@
 //
 
 #include "AudioLoader.h"
+
+#include <algorithm>
 #include <iostream>
+#include <filesystem>
 
 extern "C" {
 #define DR_WAV_IMPLEMENTATION
@@ -31,8 +34,6 @@ void AudioLoader::populateAudioDataStruct(RawAudioData* out_data, const float* r
     }
     out_data->sample_rate = sample_rate;
 }
-
-AudioLoader::AudioLoader() = default;
 
 RawAudioData AudioLoader::load_wav(const std::string& file_path) {
     RawAudioData ret;
@@ -90,5 +91,36 @@ RawAudioData AudioLoader::load_mp3(const std::string& file_path) {
 
     populateAudioDataStruct(&ret, data, config.channels, static_cast<uint64_t>(total_pcm_frame_count), config.sampleRate);
     drmp3_free(data, nullptr);
+    return ret;
+}
+
+RawAudioData AudioLoader::load(const std::string& file_path) {
+    RawAudioData ret;
+
+    const std::filesystem::path path(file_path);
+    const std::string ext = path.extension().string();
+
+    if (ext.empty()) {
+        std::cerr << "Could not find file " << file_path << std::endl;
+        return ret;
+    }
+
+    std::string ext_lowercase;
+    ext_lowercase.reserve(ext.size());
+    for (const auto& ext_char : ext) {
+        ext_lowercase.push_back(static_cast<char>(std::tolower(ext_char)));
+    }
+
+    if (ext == ".wav") {
+        return load_wav(file_path);
+    }
+    if (ext == ".flac") {
+        return load_FLAC(file_path);
+    }
+    if (ext == ".mp3") {
+        return load_mp3(file_path);
+    }
+
+    std::cerr << "File " << file_path << " does not have supported extension." << std::endl;
     return ret;
 }
