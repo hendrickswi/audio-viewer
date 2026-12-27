@@ -8,7 +8,7 @@
 
 struct RawAudioData {
     std::vector<std::vector<float>> data;
-    float sample_rate;
+    unsigned int sample_rate;
 
     RawAudioData() {
         sample_rate = 0;

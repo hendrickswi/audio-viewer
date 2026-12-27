@@ -6,10 +6,78 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 
 #include "RawAudioData.h"
 
-WaveformMipmap::WaveformMipmap() : scale_factor(1), raw_num_frames(0), num_levels(1), num_channels(1) {}
+WaveformMipmap::WaveformMipmap() : scale_factor(0), raw_num_frames(0), num_levels(0), num_channels(0), initialized(false) {}
+
+unsigned int WaveformMipmap::get_raw_num_frames() const {
+    return raw_num_frames;
+}
+
+unsigned int WaveformMipmap::get_scale_factor() const {
+    return scale_factor;
+}
+
+unsigned int WaveformMipmap::get_num_levels() const {
+    return num_levels;
+}
+
+unsigned int WaveformMipmap::get_num_channels() const {
+    return num_channels;
+}
+
+unsigned int WaveformMipmap::get_sample_rate() const {
+    return raw_data.sample_rate;
+}
+
+uint64_t WaveformMipmap::get_num_elements_per_bucket(unsigned int level) const {
+    if (level >= num_levels) {
+        std::cerr << "Invalid 'level' parameter in WaveformMipmap::get_num_elements_per_bucket(unsigned int level)" << std::endl;
+        return 0;
+    }
+
+    return level_info[level].num_elements_per_bucket;
+}
+
+uint64_t WaveformMipmap::get_num_buckets(unsigned int level) const {
+    if (level >= num_levels) {
+        std::cerr << "Invalid 'level' parameter in WaveformMipmap::get_num_buckets(unsigned int level)" << std::endl;
+        return 0;
+    }
+
+    return level_info[level].num_buckets;
+}
+
+MinMax<float> WaveformMipmap::get_bucket(unsigned int level, unsigned int channel, uint64_t bucket_index) const {
+    if (!initialized) {
+        std::cerr << "WaveformMipmap::get_bucket() invoked in invalid state.";
+        return {};
+    }
+
+    // Parameter validation
+    if (level >= num_levels) {
+        std::cerr << "Invalid 'level' parameter in "
+                     "WaveformMipmap::get_bucket(unsigned int level, unsigned int channel, uint64_t bucket_index)";
+        return {};
+    }
+
+    if (channel >= num_channels) {
+        std::cerr << "Invalid 'channel' parameter in "
+                     "WaveformMipmap::get_bucket(unsigned int level, unsigned int channel, uint64_t bucket_index)";
+        return {};
+    }
+
+    if (bucket_index >= level_info[level].num_buckets) {
+        std::cerr << "Invalid 'bucket_index' parameter in "
+                     "WaveformMipmap::get_bucket(unsigned int level, unsigned int channel, uint64_t bucket_index)";
+        return {};
+    }
+
+    return mipmap[level][channel][bucket_index];
+
+}
 
 void WaveformMipmap::init(const RawAudioData& samples, unsigned int scale_factor) {
     this->scale_factor = scale_factor;
@@ -55,9 +123,16 @@ void WaveformMipmap::init(const RawAudioData& samples, unsigned int scale_factor
         }
     }
     raw_data.sample_rate = samples.sample_rate;
+
+    initialized = true;
 }
 
 void WaveformMipmap::calculate_mipmap() {
+    if (!initialized) {
+        std::cerr << "WaveformMipmap::calculate_mipmap() invoked in invalid state.";
+        return;
+    }
+
     for (unsigned int i = 0; i < num_levels; i++) {
         const auto& current_level_info = level_info[i];
         for (unsigned int j = 0; j < num_channels; j++) {

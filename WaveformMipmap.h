@@ -11,8 +11,8 @@
 #include "RawAudioData.h"
 
 struct MipMapLevelInfo {
-    unsigned int num_buckets;
-    unsigned int num_elements_per_bucket;
+    uint64_t num_buckets;
+    uint64_t num_elements_per_bucket;
 
     MipMapLevelInfo() {
         num_buckets = 0;
@@ -22,20 +22,31 @@ struct MipMapLevelInfo {
 
 class WaveformMipmap {
 private:
-    unsigned int scale_factor;
     RawAudioData raw_data;
     uint64_t raw_num_frames;
     std::vector<std::vector<std::vector<MinMax<float>>>> mipmap;
     std::vector<MipMapLevelInfo> level_info;
+    unsigned int scale_factor;
     unsigned int num_levels;
     unsigned int num_channels;
+    bool initialized;
 
 public:
     WaveformMipmap();
 
+    // Public accessor methods
+    [[nodiscard]] unsigned int get_raw_num_frames() const;
+    [[nodiscard]] unsigned int get_scale_factor() const;
+    [[nodiscard]] unsigned int get_num_levels() const;
+    [[nodiscard]] unsigned int get_num_channels() const;
+    [[nodiscard]] unsigned int get_sample_rate() const;
+    [[nodiscard]] uint64_t get_num_elements_per_bucket(unsigned int level) const;
+    [[nodiscard]] uint64_t get_num_buckets(unsigned int level) const;
+    [[nodiscard]] MinMax<float> get_bucket(unsigned int level, unsigned int channel, uint64_t bucket_index) const;
+
+    // Public mutator methods
     void init(const RawAudioData& samples, unsigned int scale_factor);
     void calculate_mipmap();
-
 };
 
 
