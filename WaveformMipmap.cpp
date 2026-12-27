@@ -9,7 +9,7 @@
 
 #include "RawAudioData.h"
 
-WaveformMipmap::WaveformMipmap() = default;
+WaveformMipmap::WaveformMipmap() : scale_factor(1), raw_num_frames(0), num_levels(1), num_channels(1) {}
 
 void WaveformMipmap::init(const RawAudioData& samples, unsigned int scale_factor) {
     this->scale_factor = scale_factor;
@@ -62,9 +62,9 @@ void WaveformMipmap::calculate_mipmap() {
         const auto& current_level_info = level_info[i];
         for (unsigned int j = 0; j < num_channels; j++) {
             for (unsigned int k = 0; k < current_level_info.num_buckets; k++) {
-                auto begin_it = raw_data.data[j].begin() + current_level_info.num_buckets * k;
-                auto end_it = begin_it + current_level_info.num_buckets;
-                auto [min_it, max_it] = std::minmax_element(begin_it, end_it);
+                const auto begin_it = raw_data.data[j].begin() + current_level_info.num_buckets * k;
+                const auto end_it = begin_it + current_level_info.num_elements_per_bucket;
+                const auto [min_it, max_it] = std::minmax_element(begin_it, end_it);
 
                 mipmap[i][j].emplace_back( *min_it, *max_it);
             }
