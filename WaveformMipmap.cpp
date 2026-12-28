@@ -12,7 +12,7 @@
 
 WaveformMipmap::WaveformMipmap() : scale_factor(0), raw_num_frames(0), num_levels(0), num_channels(0), initialized(false) {}
 
-unsigned int WaveformMipmap::get_raw_num_frames() const {
+uint64_t WaveformMipmap::get_raw_num_frames() const {
     return raw_num_frames;
 }
 
@@ -26,6 +26,10 @@ unsigned int WaveformMipmap::get_num_levels() const {
 
 unsigned int WaveformMipmap::get_num_channels() const {
     return num_channels;
+}
+
+bool WaveformMipmap::is_valid() const {
+    return initialized;
 }
 
 unsigned int WaveformMipmap::get_sample_rate() const {
