@@ -57,7 +57,7 @@ bool WaveformViewAdapter::get_view(unsigned int channel, uint64_t start_frame,
     }
 
     const uint64_t frames = end_frame - start_frame;
-    const double target_frames_per_bucket = static_cast<double>(frames) / static_cast<double>(target_num_buckets);
+    const long double target_frames_per_bucket = static_cast<long double>(frames) / static_cast<long double>(target_num_buckets);
 
     // Determine the mipmap level to be used
     int level = -1;
@@ -69,12 +69,17 @@ bool WaveformViewAdapter::get_view(unsigned int channel, uint64_t start_frame,
         }
     }
 
-    uint64_t num_buckets = std::min(target_num_buckets, mipmap->get_num_buckets(level));
+    const uint64_t actual_frames_per_bucket = mipmap->get_num_elements_per_bucket(level);
+    const uint64_t start_bucket = start_frame / actual_frames_per_bucket;
+    const uint64_t raw_end_bucket = (end_frame + actual_frames_per_bucket - 1) / actual_frames_per_bucket;
+    const uint64_t end_bucket = std::min(raw_end_bucket, mipmap->get_num_buckets(level));
+
+    const uint64_t num_buckets = (end_bucket > start_bucket) ? (end_bucket - start_bucket) : 0;
     out_buckets->resize(num_buckets);
 
     // Fill buffer with the mipmap data
-    for (uint64_t i = 0; i < num_buckets; i++) {
-        (*out_buckets)[i] = mipmap->get_bucket(level, channel, i);
+    for (uint64_t i = 0; i < num_buckets; ++i) {
+        (*out_buckets)[i] = mipmap->get_bucket(level, channel, start_bucket + i);
     }
 
     return true;
