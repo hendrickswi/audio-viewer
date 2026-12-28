@@ -4,6 +4,7 @@
 
 #ifndef AUDIO_VIEWER_MINMAX_H
 #define AUDIO_VIEWER_MINMAX_H
+#include <iostream>
 
 template <typename T>
 class MinMax {
@@ -13,7 +14,7 @@ private:
     bool initialized;
 
 public:
-    MinMax() : initialized(false) {}
+    MinMax() : min{}, max{}, initialized(false) {}
     MinMax(T min, T max) : min(min), max(max), initialized(true) {}
 
     void update(const T& val) {
@@ -31,11 +32,19 @@ public:
         initialized = false;
     }
 
-    T get_min() {
+    T get_min() const {
+        if (!initialized) {
+            std::cerr << "WaveformMipmap::get_min() called before this object has seen any values";
+        }
+
         return min;
     }
 
-    T get_max() {
+    T get_max() const {
+        if (!initialized) {
+            std::cerr << "WaveformMipmap::get_max() called before this object has seen any values";
+        }
+
         return max;
     }
 };

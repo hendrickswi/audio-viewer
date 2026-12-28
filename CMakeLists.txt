@@ -14,5 +14,6 @@ add_executable(audio_viewer
         external/dr_flac.h
         WaveformMipmap.cpp
         WaveformMipmap.h
-        MinMax.cpp
-        MinMax.h)
+        MinMax.h
+        WaveformViewAdapter.cpp
+        WaveformViewAdapter.h)

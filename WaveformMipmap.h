@@ -35,14 +35,15 @@ public:
     WaveformMipmap();
 
     // Public accessor methods
-    [[nodiscard]] unsigned int get_raw_num_frames() const;
+    [[nodiscard]] uint64_t get_raw_num_frames() const;
     [[nodiscard]] unsigned int get_scale_factor() const;
     [[nodiscard]] unsigned int get_num_levels() const;
     [[nodiscard]] unsigned int get_num_channels() const;
+    [[nodiscard]] bool is_valid() const;
     [[nodiscard]] unsigned int get_sample_rate() const;
-    [[nodiscard]] uint64_t get_num_elements_per_bucket(unsigned int level) const;
-    [[nodiscard]] uint64_t get_num_buckets(unsigned int level) const;
-    [[nodiscard]] MinMax<float> get_bucket(unsigned int level, unsigned int channel, uint64_t bucket_index) const;
+    [[nodiscard]] uint64_t get_num_elements_per_bucket(int level) const;
+    [[nodiscard]] uint64_t get_num_buckets(int level) const;
+    [[nodiscard]] MinMax<float> get_bucket(int level, unsigned int channel, uint64_t bucket_index) const;
 
     // Public mutator methods
     void init(const RawAudioData& samples, unsigned int scale_factor);

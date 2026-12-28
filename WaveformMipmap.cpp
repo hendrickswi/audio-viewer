@@ -32,25 +32,33 @@ unsigned int WaveformMipmap::get_sample_rate() const {
     return raw_data.sample_rate;
 }
 
-uint64_t WaveformMipmap::get_num_elements_per_bucket(unsigned int level) const {
+uint64_t WaveformMipmap::get_num_elements_per_bucket(int level) const {
     if (level >= num_levels) {
         std::cerr << "Invalid 'level' parameter in WaveformMipmap::get_num_elements_per_bucket(unsigned int level)" << std::endl;
         return 0;
     }
 
+    if (level < 0) {
+        return 1;
+    }
+
     return level_info[level].num_elements_per_bucket;
 }
 
-uint64_t WaveformMipmap::get_num_buckets(unsigned int level) const {
+uint64_t WaveformMipmap::get_num_buckets(int level) const {
     if (level >= num_levels) {
         std::cerr << "Invalid 'level' parameter in WaveformMipmap::get_num_buckets(unsigned int level)" << std::endl;
         return 0;
     }
 
+    if (level < 0) {
+        return raw_num_frames;
+    }
+
     return level_info[level].num_buckets;
 }
 
-MinMax<float> WaveformMipmap::get_bucket(unsigned int level, unsigned int channel, uint64_t bucket_index) const {
+MinMax<float> WaveformMipmap::get_bucket(int level, unsigned int channel, uint64_t bucket_index) const {
     if (!initialized) {
         std::cerr << "WaveformMipmap::get_bucket() invoked in invalid state.";
         return {};
@@ -69,6 +77,17 @@ MinMax<float> WaveformMipmap::get_bucket(unsigned int level, unsigned int channe
         return {};
     }
 
+    if (level < 0) {
+        if (bucket_index >= raw_num_frames) {
+            std::cerr << "Invalid 'bucket_index' parameter in "
+                     "WaveformMipmap::get_bucket(unsigned int level, unsigned int channel, uint64_t bucket_index)";
+            return {};
+        }
+
+        const float sample = raw_data.data[channel][bucket_index];
+        return {sample, sample};
+    }
+
     if (bucket_index >= level_info[level].num_buckets) {
         std::cerr << "Invalid 'bucket_index' parameter in "
                      "WaveformMipmap::get_bucket(unsigned int level, unsigned int channel, uint64_t bucket_index)";
@@ -76,7 +95,6 @@ MinMax<float> WaveformMipmap::get_bucket(unsigned int level, unsigned int channe
     }
 
     return mipmap[level][channel][bucket_index];
-
 }
 
 void WaveformMipmap::init(const RawAudioData& samples, unsigned int scale_factor) {
@@ -114,7 +132,7 @@ void WaveformMipmap::init(const RawAudioData& samples, unsigned int scale_factor
     }
 
     // Deep copy the given sample data (avoids dereferencing an invalid pointer to the raw sample data if the
-    // loader thread that originally loaded the RawAudioData struct joins)
+    // loader thread that originally loaded the RawAudioData struct join()s)
     raw_data.data.resize(num_channels);
     for (unsigned int i = 0; i < num_channels; i++) {
         raw_data.data[i].resize(raw_num_frames);
