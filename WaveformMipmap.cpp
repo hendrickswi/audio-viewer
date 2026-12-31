@@ -7,10 +7,13 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <utility>
 
 #include "RawAudioData.h"
 
-WaveformMipmap::WaveformMipmap() : scale_factor(0), raw_num_frames(0), num_levels(0), num_channels(0), initialized(false) {}
+WaveformMipmap::WaveformMipmap(std::shared_ptr<RawAudioData> raw_data_shared_ptr, unsigned int scale_factor) :
+    raw_data(std::move(raw_data_shared_ptr)), scale_factor(scale_factor), raw_num_frames(0), num_levels(0),
+    num_channels(0), initialized(false) {}
 
 uint64_t WaveformMipmap::get_raw_num_frames() const {
     return raw_num_frames;
@@ -33,7 +36,7 @@ bool WaveformMipmap::is_valid() const {
 }
 
 unsigned int WaveformMipmap::get_sample_rate() const {
-    return raw_data.sample_rate;
+    return raw_data->sample_rate;
 }
 
 uint64_t WaveformMipmap::get_num_elements_per_bucket(int level) const {
@@ -101,11 +104,9 @@ MinMax<float> WaveformMipmap::get_bucket(int level, unsigned int channel, uint64
     return mipmap[level][channel][bucket_index];
 }
 
-void WaveformMipmap::init(const RawAudioData& samples, unsigned int scale_factor) {
-    this->scale_factor = scale_factor;
-
-    num_channels = samples.data.size();
-    raw_num_frames = (num_channels > 0) ? samples.data[0].size() : 0;
+void WaveformMipmap::init() {
+    num_channels = raw_data->data.size();
+    raw_num_frames = (num_channels > 0) ? raw_data->data[0].size() : 0;
 
     // Determine the number of mipmap levels required for this scale_factor and the given RawAudioData
     num_levels = 0;
@@ -135,17 +136,6 @@ void WaveformMipmap::init(const RawAudioData& samples, unsigned int scale_factor
         }
     }
 
-    // Deep copy the given sample data (avoids dereferencing an invalid pointer to the raw sample data if the
-    // loader thread that originally loaded the RawAudioData struct join()s)
-    raw_data.data.resize(num_channels);
-    for (unsigned int i = 0; i < num_channels; i++) {
-        raw_data.data[i].resize(raw_num_frames);
-        for (uint64_t j = 0; j < raw_num_frames; j++) {
-            raw_data.data[i][j] = samples.data[i][j];
-        }
-    }
-    raw_data.sample_rate = samples.sample_rate;
-
     initialized = true;
 }
 
@@ -159,7 +149,7 @@ void WaveformMipmap::calculate_mipmap() {
         const auto& current_level_info = level_info[i];
         for (unsigned int j = 0; j < num_channels; j++) {
             for (unsigned int k = 0; k < current_level_info.num_buckets; k++) {
-                const auto begin_it = raw_data.data[j].begin() + current_level_info.num_buckets * k;
+                const auto begin_it = raw_data->data[j].begin() + current_level_info.num_buckets * k;
                 const auto end_it = begin_it + current_level_info.num_elements_per_bucket;
                 const auto [min_it, max_it] = std::minmax_element(begin_it, end_it);
 

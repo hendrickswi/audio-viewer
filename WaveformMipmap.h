@@ -5,6 +5,7 @@
 #ifndef AUDIO_VIEWER_WAVEFORMMIPMAP_H
 #define AUDIO_VIEWER_WAVEFORMMIPMAP_H
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 #include "MinMax.h"
@@ -22,7 +23,7 @@ struct MipMapLevelInfo {
 
 class WaveformMipmap {
 private:
-    RawAudioData raw_data;
+    std::shared_ptr<RawAudioData> raw_data;
     uint64_t raw_num_frames;
     std::vector<std::vector<std::vector<MinMax<float>>>> mipmap;
     std::vector<MipMapLevelInfo> level_info;
@@ -32,7 +33,7 @@ private:
     bool initialized;
 
 public:
-    WaveformMipmap();
+    WaveformMipmap(std::shared_ptr<RawAudioData> raw_data_shared_ptr, unsigned int scale_factor);
 
     // Public accessor methods
     [[nodiscard]] uint64_t get_raw_num_frames() const;
@@ -46,7 +47,7 @@ public:
     [[nodiscard]] MinMax<float> get_bucket(int level, unsigned int channel, uint64_t bucket_index) const;
 
     // Public mutator methods
-    void init(const RawAudioData& samples, unsigned int scale_factor);
+    void init();
     void calculate_mipmap();
 };
 
