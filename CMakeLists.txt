@@ -16,4 +16,6 @@ add_executable(audio_viewer
         WaveformMipmap.h
         MinMax.h
         WaveformViewAdapter.cpp
-        WaveformViewAdapter.h)
+        WaveformViewAdapter.h
+        SpectrogramSTFT.cpp
+        SpectrogramSTFT.h)
