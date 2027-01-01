@@ -31,6 +31,7 @@ private:
     unsigned int num_levels;
     unsigned int num_channels;
     bool initialized;
+    bool calculated;
 
 public:
     WaveformMipmap(std::shared_ptr<RawAudioData> raw_data_shared_ptr, unsigned int scale_factor);
