@@ -34,7 +34,7 @@ private:
     bool calculated;
 
 public:
-    WaveformMipmap(std::shared_ptr<RawAudioData> raw_data_shared_ptr, unsigned int scale_factor);
+    WaveformMipmap();
 
     // Public accessor methods
     [[nodiscard]] uint64_t get_raw_num_frames() const;
@@ -48,7 +48,7 @@ public:
     [[nodiscard]] MinMax<float> get_bucket(int level, unsigned int channel, uint64_t bucket_index) const;
 
     // Public mutator methods
-    void init();
+    void init(std::shared_ptr<RawAudioData> raw_data_shared_ptr, unsigned int scale_factor = 2);
     void calculate_mipmap();
 };
 

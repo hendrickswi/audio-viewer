@@ -11,9 +11,9 @@
 
 #include "RawAudioData.h"
 
-WaveformMipmap::WaveformMipmap(std::shared_ptr<RawAudioData> raw_data_shared_ptr, unsigned int scale_factor)
-    : raw_data(std::move(raw_data_shared_ptr)),
-    scale_factor(scale_factor),
+WaveformMipmap::WaveformMipmap()
+    : raw_data(nullptr),
+    scale_factor(0),
     raw_num_frames(0),
     num_levels(0),
     num_channels(0),
@@ -119,7 +119,14 @@ MinMax<float> WaveformMipmap::get_bucket(int level, unsigned int channel, uint64
     return mipmap[level][channel][bucket_index];
 }
 
-void WaveformMipmap::init() {
+void WaveformMipmap::init(std::shared_ptr<RawAudioData> raw_data_shared_ptr, unsigned int scale_factor) {
+    if (!raw_data_shared_ptr) {
+        std::cerr << "raw_data_shared_ptr is null in WaveformMipmap::init(std::shared_ptr<RawAudioData> raw_data_shared_ptr, unsigned int scale_factor)" << std::endl;
+        return;
+    }
+
+    raw_data = std::move(raw_data_shared_ptr);
+    this->scale_factor = scale_factor;
     num_channels = raw_data->data.size();
     raw_num_frames = (num_channels > 0) ? raw_data->data[0].size() : 0;
 
